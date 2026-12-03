@@ -3,91 +3,74 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Quiz Auction House</title>
+<title>The Auction House</title>
 <style>
 :root{--baize:#12352b;--baize2:#0c2a21;--brass:#c9a24b;--brassd:#8a6a22;--tag:#efe6cf;--ink:#2a1d0e;--lit:#f4ecd6;--mute:#b7c2b2;--c0:#a3202e;--c1:#2a4d8f;--c2:#c47a1a;--c3:#6a2c70;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at top,var(--baize),var(--baize2));background-attachment:fixed;min-height:100vh;color:var(--lit);font-family:"Baskerville","Libre Baskerville",Georgia,serif;line-height:1.55}
+body{margin:0;background:radial-gradient(ellipse at top,var(--baize),var(--baize2));background-attachment:fixed;min-height:100vh;color:var(--lit);font-family:Baskerville,"Libre Baskerville",Georgia,serif;line-height:1.5}
 .wrap{max-width:1080px;margin:0 auto;padding:16px}
-h1,h2,.disp,.q,.purse,.code,.hi,.name,.seat,.hammer{font-family:"IM Fell English","Palatino Linotype",Palatino,Georgia,serif;font-weight:400}
+h1,h2,.f{font-family:"IM Fell English","Palatino Linotype",Palatino,Georgia,serif;font-weight:400}
 header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:2px double var(--brass);padding-bottom:10px;margin-bottom:16px}
 h1{margin:0;font-size:1.7rem;color:var(--brass);font-style:italic}
-button{font:inherit;font-size:.92rem;cursor:pointer;border:1px solid var(--brass);background:transparent;color:var(--lit);border-radius:3px;padding:8px 14px}
+button{font:inherit;font-size:.95rem;cursor:pointer;border:1px solid var(--brass);background:transparent;color:var(--lit);border-radius:3px;padding:9px 14px}
 button:hover:not(:disabled){background:rgba(201,162,75,.18)}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
 button.gold{background:var(--brass);color:#2a1d0e;font-weight:700}
-button.big{padding:14px 24px;font-size:1.05rem}
+button.big{padding:16px 28px;font-size:1.15rem}
 button:disabled{opacity:.4;cursor:not-allowed}
 .lot{background:var(--tag);color:var(--ink);border:3px double var(--brassd);border-radius:6px;padding:20px 22px;margin-bottom:18px}
-.lot .tg{color:#6b5530;font-style:italic}
 .lot button{color:var(--ink);border-color:var(--brassd)}
 .lot button.gold{color:#2a1d0e}
-.q{font-size:clamp(1.4rem,4vw,2.3rem);line-height:1.25;margin:6px 0 14px}
-.sealed{color:#6b5530;font-style:italic}
-.ans{border-left:5px solid var(--brassd);padding:6px 12px;margin:8px 0;background:rgba(138,106,34,.12)}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.hammer{font-size:1.6rem;font-style:italic;color:var(--c0)}
-.msg{min-height:1.5em;color:#8c1c1c;font-weight:700;margin:8px 0 0}
+.tg{color:#6b5530;font-style:italic}
+.price{font-size:clamp(2.6rem,10vw,5.5rem);line-height:1.05;margin:4px 0}
+.sold{font-size:1.7rem;font-style:italic;color:var(--c0)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.msg{min-height:1.4em;color:#8c1c1c;font-weight:700;margin:8px 0 0}
 .teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
 .team{background:rgba(0,0,0,.28);border:1px solid var(--brassd);border-top:10px solid var(--c);border-radius:4px;padding:14px}
 .team.lead{box-shadow:0 0 0 3px var(--brass)}
 .team.win{box-shadow:0 0 0 4px var(--c),0 0 0 6px var(--brass)}
-.name{width:100%;font-size:1.3rem;background:transparent;border:0;border-bottom:1px dashed var(--brassd);color:var(--lit);padding:2px 0}
-.purse{font-size:2.6rem;line-height:1.1;margin-top:6px}
+.name{width:100%;font-size:1.3rem;background:transparent;border:0;border-bottom:1px dashed var(--brassd);color:var(--lit);padding:2px 0;font-family:inherit}
+.purse{font-size:1.9rem;line-height:1.15;margin-top:6px}
 .mute{color:var(--mute);font-size:.85rem}
-.bid{width:84px;font:inherit;font-weight:700;font-size:1.2rem;text-align:center;background:var(--tag);color:var(--ink);border:2px solid var(--c);border-radius:3px;padding:4px}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.chips button{padding:5px 10px}
 .badge{display:inline-block;background:var(--brass);color:#2a1d0e;font-weight:700;font-size:.78rem;padding:1px 8px;border-radius:2px}
 .code{font-size:2.4rem;letter-spacing:.18em;color:var(--brass);line-height:1}
 .panel{background:rgba(0,0,0,.28);border:1px solid var(--brassd);border-radius:4px;padding:20px;max-width:560px;margin:24px auto}
 .panel h2{margin-top:0;font-size:1.6rem;color:var(--brass)}
 input.in{width:100%;font:inherit;font-size:1.6rem;letter-spacing:.3em;text-align:center;text-transform:uppercase;padding:10px;background:var(--tag);color:var(--ink);border:2px solid var(--brassd);border-radius:3px}
+input.n{width:100%;font:inherit;padding:5px;background:var(--tag);color:var(--ink);border:1px solid var(--brassd);border-radius:3px}
 .seats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
 .seat{border:3px solid var(--c);padding:14px;font-size:1.25rem}
 .paddle{text-align:center}
-.hi{font-size:clamp(3rem,16vw,6rem);line-height:1;color:var(--brass)}
+.hi{font-size:clamp(2.6rem,13vw,5rem);line-height:1.05;color:var(--brass)}
 .raise{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
-.raise button{padding:18px;font-size:1.3rem;border-width:2px}
-dialog{background:var(--baize);color:var(--lit);border:2px solid var(--brass);border-radius:6px;width:min(640px,94vw);padding:18px}
-dialog::backdrop{background:rgba(0,0,0,.6)}
-textarea{width:100%;min-height:210px;font:inherit;background:var(--tag);color:var(--ink);border:1px solid var(--brassd);border-radius:3px;padding:10px}
-label.chk{display:flex;gap:8px;align-items:center;margin:10px 0}
+.raise button{padding:18px;font-size:1.25rem;border-width:2px}
+details{margin-top:10px}summary{cursor:pointer;color:var(--mute);font-size:.85rem}
 </style>
 </head>
 <body>
-<div class="wrap"><header><h1>The Quiz Auction House</h1><div class="row" id="hbtns"></div></header><div id="app"></div></div>
-<dialog id="dlg">
-  <h2 style="margin-top:0;color:var(--brass)">Catalogue of lots</h2>
-  <p class="mute">One lot per line: question | answer (the answer is optional).</p>
-  <textarea id="qtext"></textarea>
-  <label class="chk"><input type="checkbox" id="hideq"> Keep the question sealed while bidding</label>
-  <label class="chk">Starting purse per team ($): <input type="number" id="startpts" min="10" step="10" style="width:90px;font:inherit;padding:4px"></label>
-  <div class="row" style="justify-content:flex-end"><button id="qcancel">Close</button><button id="qsave" class="gold">Save catalogue</button></div>
-</dialog>
+<div class="wrap"><header><h1>The Auction House</h1><div class="row" style="margin:0" id="hbtns"></div></header><div id="app"></div></div>
 <script>
 const COL=['var(--c0)','var(--c1)','var(--c2)','var(--c3)'],NM=['Crimson','Sapphire','Amber','Plum'];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const m=n=>(n<0?'\u2212':'')+'$'+Math.abs(n);
-let me=JSON.parse(sessionStorage.getItem('ah')||'null'),V=null,recv=0,es=null,err='';
-const store=()=>sessionStorage.setItem('ah',JSON.stringify(me));
+const m=n=>'$'+Number(n).toLocaleString('en-US');
+const STEPS=[['+$100K',1e5],['+$500K',5e5],['+$1M',1e6],['+$5M',5e6]];
+let me=JSON.parse(sessionStorage.getItem('ah3')||'null'),V=null,es=null,err='';
+const store=()=>sessionStorage.setItem('ah3',JSON.stringify(me));
 const act=o=>fetch('/api/act',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:me.code,key:me.key,seat:me.seat,...o})}).catch(()=>{});
-const leftSec=()=>V&&V.phase==='bidding'?Math.max(0,Math.round((V.endAt-V.now-(Date.now()-recv))/1000)):0;
 
 function connect(){
   if(es)es.close();
   const q=new URLSearchParams({code:me.code});
   if(me.role==='host')q.set('key',me.key);else q.set('seat',me.seat);
   es=new EventSource('/api/stream?'+q);
-  es.onmessage=e=>{V=JSON.parse(e.data);recv=Date.now();err='';render()};
-  es.onerror=()=>{if(es.readyState===2){me=null;V=null;sessionStorage.removeItem('ah');err='That room is no longer open.';render()}};
+  es.onmessage=e=>{V=JSON.parse(e.data);err='';render()};
+  es.onerror=()=>{if(es.readyState===2){me=null;V=null;sessionStorage.removeItem('ah3');err='That room is no longer open.';render()}};
 }
-setInterval(()=>{const e=document.querySelectorAll('.tm');e.forEach(x=>x.textContent=leftSec()+'s')},500);
-
 function render(){
-  $('#hbtns').innerHTML=me&&me.role==='host'?'<button id="btnQ">Catalogue</button><button id="btnReset">New auction</button>':'';
-  if(me&&me.role==='host'){$('#btnQ').onclick=openDlg;$('#btnReset').onclick=()=>{if(confirm('Start a new auction? Purses and progress are reset; catalogue and team names are kept.'))act({type:'reset'})}}
+  $('#hbtns').innerHTML=me&&me.role==='host'?'<button id="btnReset">New auction</button>':'';
+  if(me&&me.role==='host')$('#btnReset').onclick=()=>{if(confirm('Reset every purse to '+m(V.start)+' and start over?'))act({type:'reset'})};
   if(!me)return landing();
   if(!V){$('#app').innerHTML='<div class="panel"><h2>Connecting…</h2></div>';return}
   me.role==='host'?hostView():teamView();
@@ -107,64 +90,53 @@ function landing(){
     me={role:'team',code:c,seat:+b.dataset.s};store();connect();render();
   });
 }
+const maxB=()=>Math.max(...V.teams.map(t=>t.bid));
+const leaderIdx=()=>{const x=maxB();return x>0&&x>=V.floor?V.teams.map((t,i)=>t.bid===x?i:-1).filter(i=>i>=0):[]};
+
 function hostView(){
-  const L=V.phase==='bidding'?(()=>{const x=Math.max(...V.teams.map(t=>t.bid));return x>0?V.teams.map((t,i)=>t.bid===x?i:-1).filter(i=>i>=0):[]})():[];
-  const w=V.winner>=0?V.teams[V.winner]:null;
-  let lot='',acts='';
-  if(V.phase==='idle'){lot=`<div class="tg">${V.total} lots in the catalogue</div><div class="q">Each team holds a purse of ${m(V.start)}. Bid the most to win the right to answer.</div>`;acts='<button class="gold big" data-a="next">Open lot 1</button>'}
-  else if(V.phase==='end'){const top=[...V.teams].sort((a,b)=>b.score-a.score)[0];lot=`<div class="tg">The sale is closed</div><div class="q">${esc(top.name)} leaves with the largest purse: ${m(top.score)}.</div>`}
-  else{
-    lot=`<div class="tg">Lot ${V.idx+1} of ${V.total}${V.hideQ&&V.phase==='bidding'?' · sealed for the teams':''}</div><div class="q">${esc(V.q||'')}</div>${V.a?`<div class="ans">Answer (auctioneer only until revealed): ${esc(V.a)}</div>`:''}`;
-    if(V.phase==='bidding')acts=`<span class="disp tm" style="font-size:1.8rem">${leftSec()}s</span><button data-a="timer">Reset 30s</button><button class="gold big" data-a="hammer">Hammer down</button>`;
-    if(V.phase==='answering')acts=`<span class="hammer">Sold to ${esc(w.name)} for ${m(w.bid)}!</span><button data-a="show">${V.showAns?'Hide':'Show'} answer to teams</button><button class="gold big" data-a="ok">Correct +${m(w.bid)}</button><button class="big" data-a="no">Wrong \u2212${m(w.bid)}</button>`;
-    if(V.phase==='done')acts=`<button class="gold big" data-a="next">${V.idx+1>=V.total?'Close the sale':'Next lot'}</button>`;
-  }
+  const L=V.phase==='bidding'?leaderIdx():[],w=V.winner>=0?V.teams[V.winner]:null;
+  let lot='';
+  if(V.phase==='idle')lot=`<div class="tg">Every team holds ${m(V.start)}</div><div class="price f">Ready</div><div class="row"><button class="gold big" data-a="start">Start</button></div>`;
+  else if(V.phase==='bidding')lot=`<div class="tg">Round ${V.round} · bidding open</div><div class="price f">${m(V.price)}</div><div class="tg">${L.length===1?'Leading: '+esc(V.teams[L[0]].name):'No leader yet'}</div>
+    <div class="row">${STEPS.map(([l,d])=>`<button data-a="raise" data-d="${d}">${l}</button>`).join('')}</div>
+    <div class="row"><button class="gold big" data-a="hammer">Hammer down</button></div>`;
+  else lot=`<div class="tg">Round ${V.round} · closed</div><div class="price f sold">${w?'Sold to '+esc(w.name)+' for '+m(V.paid)+'!':'No sale'}</div>
+    <div class="row"><button class="gold big" data-a="start">Start round ${V.round+1}</button><button data-a="undo">Undo hammer</button></div>`;
   const teams=V.teams.map((t,i)=>{
-    const lead=L.includes(i)&&L.length===1,win=w&&V.winner===i&&V.phase!=='bidding';
-    const bidUI=V.phase==='bidding'?`<div class="row" style="margin-top:10px"><span class="mute">Bid</span><input class="bid" type="number" min="0" data-i="${i}" value="${t.bid}" aria-label="Bid for ${esc(t.name)}"><button data-a="setbid" data-i="${i}" data-v="0">Clear</button></div><div class="chips">${[5,10,20].map(d=>`<button data-a="setbid" data-i="${i}" data-v="${t.bid+d}">+$${d}</button>`).join('')}<button data-a="setbid" data-i="${i}" data-v="${t.score}">All in</button></div>`:`<div class="mute" style="margin-top:10px">${t.bid?'Last bid: '+m(t.bid):'&nbsp;'}</div>`;
-    return `<div class="team ${lead?'lead':''} ${win?'win':''}" style="--c:${COL[i]}"><input class="name" data-n="${i}" value="${esc(t.name)}" aria-label="Team name"> ${lead?'<span class="badge">Leading</span>':''}<div class="purse">${m(t.score)}</div><div class="mute">purse · ${V.on[i]?'paddle connected':'no device'}</div>${bidUI}</div>`;
+    const lead=L.length===1&&L[0]===i,win=V.phase==='sold'&&V.winner===i;
+    return `<div class="team ${lead?'lead':''} ${win?'win':''}" style="--c:${COL[i]}"><input class="name" data-n="${i}" value="${esc(t.name)}" aria-label="Team name"> ${lead?'<span class="badge">Leading</span>':''}${win?'<span class="badge">Won −'+m(V.paid)+'</span>':''}
+    <div class="purse f">${m(t.score)}</div><div class="mute">remaining · ${V.on[i]?'device connected':'no device'}${V.phase==='bidding'&&t.bid?' · bid '+m(t.bid):''}</div>
+    <details><summary>Adjust manually</summary><div class="mute" style="margin-top:6px">Team bid</div><input class="n" type="number" min="0" data-b="${i}" value="${t.bid}" ${V.phase==='bidding'?'':'disabled'}><div class="mute" style="margin-top:6px">Purse</div><input class="n" type="number" min="0" data-p="${i}" value="${t.score}"></details></div>`;
   }).join('');
-  const ae=document.activeElement;if(ae&&ae.tagName==='INPUT'&&$('#app').contains(ae)&&ae.dataset.n===undefined&&false)return;
-  $('#app').innerHTML=`<div class="panel" style="max-width:none;margin:0 0 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><div class="mute">Room code for team devices</div><div class="code">${esc(V.code)}</div></div><div class="mute" style="max-width:440px">Teams open <b>${esc(location.host)}</b> in their browser, choose a paddle and enter this code.</div></div>
-  <div class="lot">${lot}<div class="row">${acts}</div><p class="msg" role="status">${esc(V.msg)}</p></div><div class="teams">${teams}</div>`;
+  $('#app').innerHTML=`<div class="panel" style="max-width:none;margin:0 0 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><div class="mute">Room code for team devices</div><div class="code f">${esc(V.code)}</div></div><div class="mute" style="max-width:440px">Teams open <b>${esc(location.host)}</b>, choose a paddle and enter this code.</div></div>
+  <div class="lot">${lot}<p class="msg" role="status">${esc(V.msg)}</p></div><div class="teams">${teams}</div>`;
 }
 function teamView(){
-  const s=me.seat,c=COL[s],T=V.teams[s];
-  const head=`<div class="panel" style="margin:0 auto 16px;text-align:center;border-top:10px solid ${c}"><div class="mute">${esc(T.name)} · ${NM[s]} paddle · room ${esc(me.code)}</div><div class="purse" style="color:var(--brass)">${m(T.score)}</div><div class="mute">your purse</div>`;
-  const hi=Math.max(...V.teams.map(t=>t.bid)),li=V.teams.findIndex(t=>t.bid===hi&&hi>0),sole=V.teams.filter(t=>t.bid===hi).length===1;
+  const s=me.seat,T=V.teams[s],L=V.phase==='bidding'?leaderIdx():[],mine=L.length===1&&L[0]===s;
+  const head=`<div class="panel" style="margin:0 auto 16px;text-align:center;border-top:10px solid ${COL[s]}"><div class="mute">${esc(T.name)} · ${NM[s]} paddle · room ${esc(me.code)}</div><div class="purse f" style="color:var(--brass)">${m(T.score)}</div><div class="mute">your remaining funds</div>`;
   let body='';
-  if(V.phase==='idle')body='<h2>The sale has not opened</h2>';
-  else if(V.phase==='end')body='<h2>The sale is closed</h2>';
-  else{
-    const lot=`<div class="mute" style="margin-top:12px">Lot ${V.idx+1} of ${V.total}</div>`;
-    if(V.phase==='bidding'){
-      const opts=[['+$5',hi+5],['+$10',hi+10],['+$20',hi+20],['All in',T.score]];
-      body=lot+`<div class="mute">Highest bid${li>=0&&sole?' · '+esc(V.teams[li].name):''}</div><div class="paddle"><div class="hi">${m(hi)}</div></div>
-      <div class="${li===s&&sole?'badge':'mute'}">${li===s&&sole?'You hold the highest bid':'Your bid: '+m(T.bid)}</div>
-      <div class="raise">${opts.map(([l,a])=>`<button data-amt="${a}" ${a<=hi||a>T.score?'disabled':''}>${l}</button>`).join('')}</div>
-      <div class="disp tm" style="font-size:1.6rem;margin-top:14px">${leftSec()}s</div>
-      <p class="mute">${V.q?esc(V.q):'The lot is sealed.'}</p>`;
-    }else{
-      const won=V.winner===s,wt=V.teams[V.winner];
-      body=lot+`<h2>${won?'Sold to you for '+m(T.bid)+'!':'Sold to '+esc(wt.name)+' for '+m(wt.bid)}</h2><p class="q" style="color:var(--lit)">${esc(V.q||'')}</p>${V.a?`<p class="ans">Answer: ${esc(V.a)}</p>`:''}<p class="mute">${won&&V.phase==='answering'?'Give your answer to the auctioneer.':'Wait for the next lot.'}</p>`;
-    }
+  if(V.phase==='idle')body='<h2 style="margin-top:18px">Waiting for the auctioneer to start</h2>';
+  else if(V.phase==='bidding'){
+    body=`<div class="mute" style="margin-top:14px">Round ${V.round} · current price${L.length===1?' · '+esc(V.teams[L[0]].name):''}</div><div class="paddle"><div class="hi f">${m(V.price)}</div></div>
+    <div class="${mine?'badge':'mute'}">${mine?'You hold the highest bid':(T.bid?'Your bid: '+m(T.bid):'Raise your paddle')}</div>
+    <div class="raise">${STEPS.map(([l,d])=>{const a=V.price+d;return `<button data-amt="${a}" ${a>T.score?'disabled':''}>${l}</button>`}).join('')}<button data-amt="${T.score}" style="grid-column:1/-1" ${T.score<=V.price?'disabled':''}>All in · ${m(T.score)}</button></div>`;
+  }else{
+    const won=V.winner===s;
+    body=`<h2 style="margin-top:18px;color:var(--lit)">${V.winner<0?'No sale':won?'Sold to you for '+m(V.paid)+'!':'Sold to '+esc(V.teams[V.winner].name)+' for '+m(V.paid)}</h2><p class="mute">Wait for the next round.</p>`;
   }
   $('#app').innerHTML=head+body+(V.msg?`<p class="msg" style="color:#ff9b8a">${esc(V.msg)}</p>`:'')+'</div>';
   document.querySelectorAll('[data-amt]').forEach(b=>b.onclick=()=>act({type:'bid',amt:+b.dataset.amt}));
 }
 $('#app').addEventListener('click',e=>{
   if(!me||me.role!=='host')return;const b=e.target.closest('button[data-a]');if(!b)return;
-  act({type:b.dataset.a,i:+b.dataset.i,v:b.dataset.v!==undefined?+b.dataset.v:undefined});
+  act({type:b.dataset.a,d:b.dataset.d?+b.dataset.d:undefined});
 });
 $('#app').addEventListener('change',e=>{
-  if(!me||me.role!=='host')return;const t=e.target;
-  if(t.classList.contains('bid'))act({type:'setbid',i:+t.dataset.i,v:+t.value});
-  else if(t.dataset.n!==undefined)act({type:'name',i:+t.dataset.n,v:t.value});
+  if(!me||me.role!=='host')return;const t=e.target,d=t.dataset;
+  if(d.n!==undefined)act({type:'name',i:+d.n,v:t.value});
+  else if(d.b!==undefined)act({type:'setbid',i:+d.b,v:+t.value});
+  else if(d.p!==undefined)act({type:'purse',i:+d.p,v:+t.value});
 });
-const dlg=$('#dlg');
-function openDlg(){$('#qtext').value=V.qtext;$('#hideq').checked=V.hideQ;$('#startpts').value=V.start;dlg.showModal()}
-$('#qcancel').onclick=()=>dlg.close();
-$('#qsave').onclick=()=>{act({type:'setq',text:$('#qtext').value,hideQ:$('#hideq').checked,start:+$('#startpts').value});dlg.close()};
 if(me)connect();
 render();
 </script>

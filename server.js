@@ -1,45 +1,38 @@
-// The Quiz Auction House: run with `node server.js`, no packages needed.
+// The Auction House: run with `node server.js`, no packages needed.
 const http=require('http'),fs=require('fs'),os=require('os'),path=require('path'),crypto=require('crypto');
-const PORT=process.env.PORT||3000;
-const SAMPLE="What is the capital of Australia? | Canberra\nWhich planet is known as the Red Planet? | Mars\nWho painted the Mona Lisa? | Leonardo da Vinci\nIn which year did the Titanic sink? | 1912\nWhat is the chemical symbol for gold? | Au";
+const PORT=process.env.PORT||3000,START=30000000;
 const rooms={};
-const parseQ=t=>String(t).split('\n').map(l=>l.trim()).filter(Boolean).slice(0,200).map(l=>{const p=l.split('|');return{q:p[0].trim().slice(0,400),a:(p[1]||'').trim().slice(0,200)}});
-const qText=R=>R.qs.map(x=>x.q+(x.a?' | '+x.a:'')).join('\n');
-function fresh(){return{teams:[1,2,3,4].map(i=>({name:'Team '+i,score:100,bid:0})),qs:parseQ(SAMPLE),idx:-1,phase:'idle',winner:-1,showAns:false,hideQ:true,start:100,endAt:0,msg:'',clients:new Set(),conn:[0,0,0,0],key:crypto.randomBytes(8).toString('hex'),touched:Date.now()}}
+function fresh(){return{teams:[1,2,3,4].map(i=>({name:'Team '+i,score:START,bid:0})),round:0,phase:'idle',floor:0,winner:-1,paid:0,msg:'',clients:new Set(),conn:[0,0,0,0],key:crypto.randomBytes(8).toString('hex'),touched:Date.now()}}
 function newCode(){let c;do{c=Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[crypto.randomInt(24)]).join('')}while(rooms[c]);return c}
 const maxBid=R=>Math.max(...R.teams.map(t=>t.bid));
-function leaders(R){const x=maxBid(R);return x>0?R.teams.map((t,i)=>t.bid===x?i:-1).filter(i=>i>=0):[]}
-function view(R,code,host){
-  const q=R.qs[R.idx],showQ=q&&(host||!R.hideQ||R.phase!=='bidding');
-  const v={code,teams:R.teams,phase:R.phase,idx:R.idx,total:R.qs.length,q:showQ?q.q:null,a:q&&(host||R.showAns)?q.a:null,showAns:R.showAns,winner:R.winner,endAt:R.endAt,now:Date.now(),msg:R.msg,on:R.conn.map(n=>n>0),start:R.start,hideQ:R.hideQ};
-  if(host)v.qtext=qText(R);
-  return v;
-}
-function broadcast(R,code){R.touched=Date.now();for(const c of R.clients)c.res.write('data: '+JSON.stringify(view(R,code,c.host))+'\n\n')}
+const price=R=>Math.max(R.floor,maxBid(R));
+function view(R,code){return{code,teams:R.teams,phase:R.phase,round:R.round,price:price(R),floor:R.floor,winner:R.winner,paid:R.paid,msg:R.msg,on:R.conn.map(n=>n>0),start:START}}
+function broadcast(R,code){R.touched=Date.now();const s='data: '+JSON.stringify(view(R,code))+'\n\n';for(const c of R.clients)c.res.write(s)}
+const num=(v,max=1e12)=>Math.max(0,Math.min(max,Math.round(+v||0)));
 function act(R,b){
   const T=R.teams;R.msg='';
   if(b.type==='bid'){
     const s=b.seat|0,a=Math.round(+b.amt);
-    if(s>=0&&s<4&&R.phase==='bidding'&&Date.now()<R.endAt+3000&&a>maxBid(R)&&a<=T[s].score)T[s].bid=a;
+    if(s>=0&&s<4&&R.phase==='bidding'&&a>price(R)&&a<=T[s].score)T[s].bid=a;
     return;
   }
   if(b.key!==R.key)return;
+  const i=b.i|0;
   switch(b.type){
-    case'next':
-      if(R.idx+1>=R.qs.length){R.phase='end';R.msg='The catalogue is exhausted.';break}
-      R.idx++;R.phase='bidding';R.winner=-1;R.showAns=false;T.forEach(t=>t.bid=0);R.endAt=Date.now()+30000;break;
-    case'timer':R.endAt=Date.now()+30000;break;
-    case'setbid':{const i=b.i|0;if(R.phase==='bidding'&&T[i])T[i].bid=Math.max(0,Math.min(Math.max(0,T[i].score),Math.round(+b.v||0)));break}
-    case'hammer':{const L=leaders(R);
-      if(!L.length){R.msg='No paddles raised yet.';break}
-      if(L.length>1){R.msg=L.length+' teams share the highest bid. Call for a higher one.';break}
-      R.winner=L[0];R.phase='answering';break}
-    case'show':R.showAns=!R.showAns;break;
-    case'ok':case'no':if(R.phase==='answering'){const t=T[R.winner];t.score+=b.type==='ok'?t.bid:-t.bid;R.phase='done';R.showAns=true}break;
-    case'name':if(T[b.i|0])T[b.i|0].name=String(b.v).trim().slice(0,24)||'Team '+((b.i|0)+1);break;
-    case'setq':{R.qs=parseQ(b.text);R.hideQ=!!b.hideQ;const sp=Math.max(10,+b.start||100);
-      if(R.phase==='idle'){R.start=sp;T.forEach(t=>t.score=sp)}if(R.idx>=R.qs.length)R.idx=R.qs.length-1;break}
-    case'reset':{const f=fresh();R.qs=R.qs;f.teams.forEach((t,i)=>{t.name=T[i].name;t.score=R.start});Object.assign(R,{teams:f.teams,idx:-1,phase:'idle',winner:-1,showAns:false,endAt:0});break}
+    case'start':if(R.phase!=='bidding'){R.round++;R.phase='bidding';R.floor=0;R.winner=-1;R.paid=0;T.forEach(t=>t.bid=0)}break;
+    case'raise':if(R.phase==='bidding')R.floor=price(R)+num(b.d,1e10);break;
+    case'setbid':if(R.phase==='bidding'&&T[i])T[i].bid=Math.min(num(b.v),Math.max(0,T[i].score));break;
+    case'hammer':{
+      if(R.phase!=='bidding')break;
+      const x=maxBid(R),L=T.filter(t=>t.bid===x).length;
+      if(x>0&&x>=R.floor&&L>1){R.msg=L+' teams share the highest bid. Ask for a higher one.';break}
+      if(x>0&&x>=R.floor){R.winner=T.findIndex(t=>t.bid===x);R.paid=x;T[R.winner].score-=x}
+      else{R.winner=-1;R.paid=0}
+      R.phase='sold';break}
+    case'undo':if(R.phase==='sold'){if(R.winner>=0)T[R.winner].score+=R.paid;R.phase='bidding';R.winner=-1;R.paid=0}break;
+    case'name':if(T[i])T[i].name=String(b.v).trim().slice(0,24)||'Team '+(i+1);break;
+    case'purse':if(T[i])T[i].score=num(b.v);break;
+    case'reset':T.forEach(t=>{t.score=START;t.bid=0});Object.assign(R,{round:0,phase:'idle',floor:0,winner:-1,paid:0});break;
   }
 }
 const send=(res,code,obj)=>{res.writeHead(code,{'content-type':'application/json'});res.end(JSON.stringify(obj))};
@@ -53,8 +46,8 @@ http.createServer((req,res)=>{
     const host=u.searchParams.get('key')===R.key,seat=host?-1:(+u.searchParams.get('seat')|0);
     if(!host&&(seat<0||seat>3)){res.writeHead(400);return res.end()}
     res.writeHead(200,{'content-type':'text/event-stream','cache-control':'no-cache',connection:'keep-alive'});
-    const c={res,host};R.clients.add(c);if(!host)R.conn[seat]++;
-    res.write('data: '+JSON.stringify(view(R,code,host))+'\n\n');broadcast(R,code);
+    const c={res};R.clients.add(c);if(!host)R.conn[seat]++;
+    broadcast(R,code);
     const ping=setInterval(()=>res.write(': ping\n\n'),15000);
     req.on('close',()=>{clearInterval(ping);R.clients.delete(c);if(!host)R.conn[seat]=Math.max(0,R.conn[seat]-1);broadcast(R,code)});
     return;
@@ -68,7 +61,7 @@ http.createServer((req,res)=>{
   }
   res.writeHead(404);res.end();
 }).listen(PORT,'0.0.0.0',()=>{
-  console.log('\nThe Quiz Auction House is open.\nOn this computer:  http://localhost:'+PORT);
+  console.log('\nThe Auction House is open.\nOn this computer:  http://localhost:'+PORT);
   for(const l of Object.values(os.networkInterfaces()))for(const i of l)if(i.family==='IPv4'&&!i.internal)console.log('Other devices:     http://'+i.address+':'+PORT);
   console.log('');
 });
